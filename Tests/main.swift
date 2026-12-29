@@ -45,4 +45,13 @@ let rt = try! JSONDecoder().decode(Config.self, from: JSONEncoder().encode(Confi
 check(rt.rules.count == rules.count, "config round trips")
 check(!Config(rules: [Rule(apps: ["x"], bundleIDs: [], url: "file:///etc/passwd", hosts: [], stayOn: [], avoid: [])]).isValid, "only web links allowed")
 check(Config.defaults.isValid, "defaults valid")
+// Opening a Mac app instead of a website
+let appRules = [Rule(apps: ["Notes"], app: "com.apple.Notes")]
+check(Matcher.rule(description: "Notes, title, body", stackingID: nil, in: appRules)?.app == "com.apple.Notes", "a rule can open a Mac app")
+check(Matcher.rule(description: "Notes (Beta), hi", stackingID: nil, in: appRules) == nil, "a similar name is left alone")
+check(rules.allSatisfy { $0.app == nil }, "built in apps open websites")
+let short = try! JSONDecoder().decode(Config.self, from: Data(#"{"rules":[{"apps":["Z"],"app":"com.z"},{"apps":["W"],"url":"https://w.com/"}]}"#.utf8))
+check(short.isValid && short.rules[0].app == "com.z" && short.rules[1].hosts == [], "unused fields can be left out")
+check(!Config(rules: [Rule(apps: ["x"])]).isValid, "a rule needs a website or an app")
+check(!Config(rules: [Rule(apps: ["x"], app: "")]).isValid, "empty app is not valid")
 print("\(count - failed)/\(count) passed"); exit(failed == 0 ? 0 : 1)

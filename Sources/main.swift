@@ -8,6 +8,16 @@ func debugLog(_ s: String) {
     if let h = FileHandle(forWritingAtPath: path) { h.seekToEndOfFile(); h.write(d); try? h.close() }
 }
 
+/// Brings a Mac app to the front, launching it if needed.
+func openApp(_ bundleID: String) {
+    guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { debugLog("app not installed: \(bundleID)"); return }
+    let options = NSWorkspace.OpenConfiguration()
+    options.activates = true
+    NSWorkspace.shared.openApplication(at: url, configuration: options) { _, error in
+        debugLog(error.map { "app error: \($0.localizedDescription)" } ?? "opened \(bundleID)")
+    }
+}
+
 final class Store {
     static let file = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/NotiJump/rules.json")
     private let lock = NSLock()
@@ -25,7 +35,7 @@ final class Store {
                 try enc.encode(Config.defaults).write(to: Self.file)
             }
             let c = try JSONDecoder().decode(Config.self, from: Data(contentsOf: Self.file))
-            guard c.isValid else { return "Every url must start with http:// or https://" }
+            guard c.isValid else { return "Every rule needs an app, or a url starting with http:// or https://" }
             lock.withLock { config = c }
             return nil
         } catch { return "rules.json could not be read: \(error.localizedDescription)" }
@@ -43,7 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         problem = store.load()
         tap.rules = { [store] in store.activeRules }
         tap.onHit = { rule, banner in
-            DispatchQueue.main.async { Chrome.go(rule) }
+            DispatchQueue.main.async { rule.app.map(openApp) ?? Chrome.go(rule) }
             DispatchQueue.global().async { banner.dismiss() }
         }
         AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue(): true] as CFDictionary)
@@ -70,7 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             add("Not allowed yet: open Privacy & Security…", #selector(openPrivacy))
             add("then System & App Protection Override > + > NotiJump", nil)
         }
-        add("Open websites instead of iPhone Mirroring", #selector(toggle), on: store.enabled)
+        add("Redirect iPhone notifications", #selector(toggle), on: store.enabled)
         add("Start at login", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled)
         m.addItem(.separator())
         add("Edit apps and websites…", #selector(edit))

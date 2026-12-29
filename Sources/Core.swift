@@ -8,6 +8,23 @@ struct Rule: Codable, Equatable {
     var hosts: [String]       // an open tab on one of these hosts gets reused
     var stayOn: [String]      // if the tab's path is under one of these, just show it, don't reload
     var avoid: [String]       // never reuse tabs whose path is under one of these
+    var app: String?          // bundle id of a Mac app to open instead of a website
+
+    init(apps: [String], bundleIDs: [String] = [], url: String = "", hosts: [String] = [],
+         stayOn: [String] = [], avoid: [String] = [], app: String? = nil) {
+        (self.apps, self.bundleIDs, self.url, self.hosts) = (apps, bundleIDs, url, hosts)
+        (self.stayOn, self.avoid, self.app) = (stayOn, avoid, app)
+    }
+
+    /// Everything except `apps` can be left out of rules.json.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func list(_ k: CodingKeys) throws -> [String] { try c.decodeIfPresent([String].self, forKey: k) ?? [] }
+        self.init(apps: try c.decode([String].self, forKey: .apps), bundleIDs: try list(.bundleIDs),
+                  url: try c.decodeIfPresent(String.self, forKey: .url) ?? "", hosts: try list(.hosts),
+                  stayOn: try list(.stayOn), avoid: try list(.avoid),
+                  app: try c.decodeIfPresent(String.self, forKey: .app))
+    }
 }
 
 struct Config: Codable {
@@ -15,6 +32,7 @@ struct Config: Codable {
 
     var isValid: Bool {
         rules.allSatisfy { r in
+            if let app = r.app { return !app.isEmpty }
             guard let u = URL(string: r.url), let s = u.scheme?.lowercased() else { return false }
             return (s == "https" || s == "http") && u.host != nil
         }
@@ -66,6 +84,9 @@ struct Config: Codable {
         Rule(apps: ["Discord"], bundleIDs: [],
              url: "https://discord.com/channels/@me", hosts: ["discord.com"],
              stayOn: ["/channels"], avoid: []),
+        Rule(apps: ["Jobright", "Jobright - AI Job Search"], bundleIDs: ["ai.jobright.orion"],
+             url: "https://jobright.ai/jobs/recommend", hosts: ["jobright.ai", "www.jobright.ai"],
+             stayOn: ["/"], avoid: []),
     ])
 }
 
