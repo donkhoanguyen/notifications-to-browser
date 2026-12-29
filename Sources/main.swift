@@ -50,6 +50,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "bell.and.waves.left.and.right", accessibilityDescription: "NotiJump")
         let menu = NSMenu(); menu.delegate = self; item.menu = menu
+        UserDefaults.standard.register(defaults: ["showInDock": true])
+        NSApp.mainMenu = appMenu()
+        applyDockSetting()
         problem = store.load()
         tap.rules = { [store] in store.activeRules }
         tap.onHit = { rule, banner in
@@ -70,7 +73,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.startWhenAllowed() }
     }
 
+    // MARK: Dock
+
+    private var showInDock: Bool { UserDefaults.standard.bool(forKey: "showInDock") }
+    private func applyDockSetting() { NSApp.setActivationPolicy(showInDock ? .regular : .accessory) }
+    @objc func toggleDock() { UserDefaults.standard.set(!showInDock, forKey: "showInDock"); applyDockSetting() }
+
+    /// Clicking the Dock icon opens the menu at the pointer, since there is no window to show.
+    func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            debugLog("dock menu")
+            let m = NSMenu(); self.menuNeedsUpdate(m)
+            m.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        }
+        return false
+    }
+
+    /// Right-clicking the Dock icon. macOS adds Quit itself.
+    func applicationDockMenu(_ app: NSApplication) -> NSMenu? {
+        let m = NSMenu(); fill(m); return m
+    }
+
+    private func appMenu() -> NSMenu {
+        let bar = NSMenu(), slot = NSMenuItem(), m = NSMenu(title: "NotiJump")
+        m.delegate = self; slot.submenu = m; bar.addItem(slot)
+        return bar
+    }
+
     func menuNeedsUpdate(_ m: NSMenu) {
+        fill(m)
+        m.addItem(.separator())
+        m.addItem(NSMenuItem(title: "Quit NotiJump", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+
+    private func fill(_ m: NSMenu) {
         m.removeAllItems()
         func add(_ t: String, _ a: Selector?, on: Bool = false) {
             let i = NSMenuItem(title: t, action: a, keyEquivalent: ""); i.target = self; i.state = on ? .on : .off; m.addItem(i)
@@ -82,11 +119,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         add("Redirect iPhone notifications", #selector(toggle), on: store.enabled)
         add("Start at login", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled)
+        add("Show in Dock", #selector(toggleDock), on: showInDock)
         m.addItem(.separator())
         add("Edit apps and websites…", #selector(edit))
         add("Reload after editing", #selector(reload))
-        m.addItem(.separator())
-        m.addItem(NSMenuItem(title: "Quit NotiJump", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     @objc func openPrivacy() { NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy")!) }
