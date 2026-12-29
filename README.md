@@ -1,6 +1,8 @@
+<img src="Icon/icon.svg" width="128" alt="NotiJump logo: a jumping bell that is also a frog">
+
 # NotiJump
 
-Links your iPhone notifications to your Mac. Click an iPhone notification on your Mac and the website opens in Chrome (or a Mac app opens) instead of iPhone Mirroring. It's a small menu bar app.
+Links your iPhone notifications to your Mac. Click an iPhone notification on your Mac and the website opens in Chrome (or a Mac app opens) instead of iPhone Mirroring. It's a small app that lives in the menu bar and Dock.
 
 ## Supported versions
 
@@ -16,10 +18,10 @@ The iPhone needs iOS 18 or later, with iPhone Mirroring set up so its notificati
 
 ## How it behaves
 
-
 - Only the Chrome window you used most recently is searched (incognito is skipped).
 - If the site is already open there, that tab is shown. If not, it opens in a new tab in that window.
 - Only apps on the list are redirected. Everything else behaves as usual.
+- Click the Dock icon or the menu bar bell for the menu. Untick Show in Dock to keep only the bell.
 
 Built in: Instagram, Facebook, Messenger, Gmail, Outlook, Claude, ChatGPT, Gemini, Grok, Perplexity, YouTube, X, LinkedIn, Reddit, Discord, Jobright.
 
@@ -69,6 +71,16 @@ Only `apps` plus either `url` or `app` is required.
 - Matching is by app name, so a Mac app with the same name is redirected too.
 - Clicking a stacked group still just expands it.
 - If an iPhone app is also installed on the Mac, macOS shows only the Mac app's notifications, so there is no iPhone one to redirect.
+
+## Changing the logo
+
+Edit `Icon/icon.svg`, then:
+
+```sh
+mkdir -p build && swiftc Icon/render.swift -o build/render
+build/render Icon/icon.svg build/NotiJump.iconset
+iconutil -c icns build/NotiJump.iconset -o Icon/NotiJump.icns
+```
 
 ## Debugging
 
