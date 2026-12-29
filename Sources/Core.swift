@@ -38,6 +38,14 @@ struct Config: Codable {
         }
     }
 
+    /// Carries rules over from an older location. Leaves the old file, and never replaces existing rules.
+    static func copyRules(from old: URL, to new: URL) throws {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: old.path), !fm.fileExists(atPath: new.path) else { return }
+        try fm.createDirectory(at: new.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try fm.copyItem(at: old, to: new)
+    }
+
     static let defaults = Config(rules: [
         Rule(apps: ["Instagram"], bundleIDs: ["com.burbn.instagram"],
              url: "https://www.instagram.com/direct/inbox/", hosts: ["www.instagram.com", "instagram.com"],

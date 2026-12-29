@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>local.notijump</string>
-<key>CFBundleName</key><string>NotiJump</string>
-<key>CFBundleExecutable</key><string>NotiJump</string>
-<key>CFBundleIconFile</key><string>NotiJump</string>
+<key>CFBundleIdentifier</key><string>local.notifications-to-browser</string>
+<key>CFBundleName</key><string>Notifications to Browser</string>
+<key>CFBundleExecutable</key><string>NotificationsToBrowser</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.1</string>
-<key>CFBundleVersion</key><string>2</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
+<key>CFBundleVersion</key><string>3</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
-<key>NSAppleEventsUsageDescription</key><string>NotiJump finds and switches to the right Chrome tab when you click a notification.</string>
+<key>NSAppleEventsUsageDescription</key><string>Notifications to Browser finds and switches to the right Chrome tab when you click a notification.</string>
 </dict></plist>
