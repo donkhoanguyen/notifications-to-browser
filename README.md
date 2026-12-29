@@ -1,8 +1,14 @@
-<img src="Icon/icon.svg" width="128" alt="NotiJump logo: a jumping bell that is also a frog">
+<img src="Icon/icon.svg" width="128" alt="Logo: a jumping bell that is also a frog">
 
-# NotiJump
+# Notifications to Browser
 
-Links your iPhone notifications to your Mac. Click an iPhone notification on your Mac and the website opens in Chrome (or a Mac app opens) instead of iPhone Mirroring. It's a small app that lives in the menu bar and Dock.
+Open iPhone notifications in your browser instead of going through iPhone Mirroring.
+
+**The problem:** your Mac can show notifications from your iPhone. But when you click one, your Mac opens iPhone Mirroring, which shows your phone's screen in a window and has you use the phone app from there. If you normally use the website, that gets annoying.
+
+**What this does:** you click the notification and the website opens in Chrome. If you already have it open in a tab, you go to that tab. If you don't, it opens a new one.
+
+It's a small Mac app that sits in the menu bar and Dock. If you know a better way to solve this, or it doesn't work for you, please open an issue.
 
 ## Supported versions
 
@@ -30,14 +36,17 @@ Built in: Instagram, Facebook, Messenger, Gmail, Outlook, Claude, ChatGPT, Gemin
 Needs an Apple silicon Mac, Google Chrome, and the Xcode Command Line Tools. The redirect has been confirmed with real iPhone notifications from Claude, and not yet with the other built-in apps.
 
 ```sh
+git clone https://github.com/donkhoanguyen/notifications-to-browser.git
+cd notifications-to-browser
 ./build.sh
-mkdir -p ~/Applications && ditto build/NotiJump.app ~/Applications/NotiJump.app
-open ~/Applications/NotiJump.app
+mkdir -p ~/Applications
+ditto "build/Notifications to Browser.app" ~/Applications/"Notifications to Browser.app"
+open ~/Applications/"Notifications to Browser.app"
 ```
 
 Then allow it in System Settings > Privacy & Security:
 
-- macOS 27.3: System & App Protection Override > + > NotiJump > Override System Protections
+- macOS 27.3: System & App Protection Override > + > Notifications to Browser > Override System Protections
 - macOS 27.0 to 27.2: Device Control and Data Access
 - macOS 15 and 26: Accessibility
 
@@ -47,11 +56,11 @@ The build is ad hoc signed, so after rebuilding you need to remove the old entry
 
 ## Privacy
 
-The permission is broad: macOS lets an app that has it control your Mac and see what you type. NotiJump uses it to see left clicks and to read the app name on the notification you clicked. It has no network code, stores no history, and does not log unless you turn on debugging.
+The permission is broad: macOS lets an app that has it control your Mac and see what you type. This app uses it to see left clicks and to read the app name on the notification you clicked. It has no network code, stores no history, and does not log unless you turn on debugging.
 
 ## Rules
 
-Menu bar icon > Edit apps and websites, then Reload after editing. The file is `~/Library/Application Support/NotiJump/rules.json`. No rebuild needed.
+Menu bar icon > Edit apps and websites, then Reload after editing. The file is `~/Library/Application Support/Notifications to Browser/rules.json`. No rebuild needed.
 
 | Field | Meaning |
 |---|---|
@@ -78,13 +87,13 @@ Edit `Icon/icon.svg`, then:
 
 ```sh
 mkdir -p build && swiftc Icon/render.swift -o build/render
-build/render Icon/icon.svg build/NotiJump.iconset
-iconutil -c icns build/NotiJump.iconset -o Icon/NotiJump.icns
+build/render Icon/icon.svg build/AppIcon.iconset
+iconutil -c icns build/AppIcon.iconset -o Icon/AppIcon.icns
 ```
 
 ## Debugging
 
-`open --env NOTIJUMP_DEBUG=/path/log.txt ~/Applications/NotiJump.app` logs app names and decisions, never message text.
+`open --env NTB_DEBUG=/path/log.txt ~/Applications/"Notifications to Browser.app"` logs app names and decisions, never message text.
 
 ## License
 

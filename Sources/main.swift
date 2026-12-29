@@ -1,9 +1,9 @@
 import Cocoa
 import ServiceManagement
 
-/// Off unless NOTIJUMP_DEBUG names a file. Never includes message text.
+/// Off unless NTB_DEBUG names a file. Never includes message text.
 func debugLog(_ s: String) {
-    guard let path = ProcessInfo.processInfo.environment["NOTIJUMP_DEBUG"], let d = (s + "\n").data(using: .utf8) else { return }
+    guard let path = ProcessInfo.processInfo.environment["NTB_DEBUG"], let d = (s + "\n").data(using: .utf8) else { return }
     if !FileManager.default.fileExists(atPath: path) { FileManager.default.createFile(atPath: path, contents: nil) }
     if let h = FileHandle(forWritingAtPath: path) { h.seekToEndOfFile(); h.write(d); try? h.close() }
 }
@@ -19,7 +19,10 @@ func openApp(_ bundleID: String) {
 }
 
 final class Store {
-    static let file = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/NotiJump/rules.json")
+    private static let support = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
+    static let file = support.appendingPathComponent("Notifications to Browser/rules.json")
+    /// Where versions before 1.2 kept the rules.
+    private static let oldFile = support.appendingPathComponent("NotiJump/rules.json")
     private let lock = NSLock()
     private var config = Config.defaults
     private var on = true
@@ -29,6 +32,7 @@ final class Store {
     /// Returns an error message if the file is broken; the previous rules stay in effect.
     func load() -> String? {
         do {
+            try Config.copyRules(from: Self.oldFile, to: Self.file)
             if !FileManager.default.fileExists(atPath: Self.file.path) {
                 try FileManager.default.createDirectory(at: Self.file.deletingLastPathComponent(), withIntermediateDirectories: true)
                 let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
@@ -48,7 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "bell.and.waves.left.and.right", accessibilityDescription: "NotiJump")
+        item.button?.image = NSImage(systemSymbolName: "bell.and.waves.left.and.right", accessibilityDescription: "Notifications to Browser")
         let menu = NSMenu(); menu.delegate = self; item.menu = menu
         UserDefaults.standard.register(defaults: ["showInDock": true])
         NSApp.mainMenu = appMenu()
@@ -96,7 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func appMenu() -> NSMenu {
-        let bar = NSMenu(), slot = NSMenuItem(), m = NSMenu(title: "NotiJump")
+        let bar = NSMenu(), slot = NSMenuItem(), m = NSMenu(title: "Notifications to Browser")
         m.delegate = self; slot.submenu = m; bar.addItem(slot)
         return bar
     }
@@ -104,7 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ m: NSMenu) {
         fill(m)
         m.addItem(.separator())
-        m.addItem(NSMenuItem(title: "Quit NotiJump", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        m.addItem(NSMenuItem(title: "Quit Notifications to Browser", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
     private func fill(_ m: NSMenu) {
@@ -115,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let p = problem { add("⚠️ " + p, nil) }
         if !running {
             add("Not allowed yet: open Privacy & Security…", #selector(openPrivacy))
-            add("then System & App Protection Override > + > NotiJump", nil)
+            add("then System & App Protection Override > + > Notifications to Browser", nil)
         }
         add("Redirect iPhone notifications", #selector(toggle), on: store.enabled)
         add("Start at login", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled)
