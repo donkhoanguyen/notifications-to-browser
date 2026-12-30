@@ -33,7 +33,7 @@ Built in: Instagram, Facebook, Messenger, Gmail, Outlook, Claude, ChatGPT, Gemin
 
 ## Install
 
-Needs an Apple silicon Mac, Google Chrome, and the Xcode Command Line Tools. The redirect has been confirmed with real iPhone notifications from Claude, and not yet with the other built-in apps.
+Needs an Apple silicon Mac, Google Chrome, and the Xcode Command Line Tools. It has worked with real iPhone notifications from Claude and Instagram. The other built-in apps haven't been tested yet.
 
 ```sh
 git clone https://github.com/donkhoanguyen/notifications-to-browser.git
@@ -52,7 +52,7 @@ Then allow it in System Settings > Privacy & Security:
 
 Also allow it to control Google Chrome when asked. Without that it can still open sites, but can't find your open tabs.
 
-The build is ad hoc signed, so after rebuilding you need to remove the old entry and allow it again.
+The build is ad hoc signed, so macOS treats every rebuild as a new app. Remove the old entry and allow it again each time. Until you do, clicks still go to iPhone Mirroring and the menu says "Not allowed yet".
 
 ## Privacy
 
